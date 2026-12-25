@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from score import ALL
+from actual import CARGAS
 B = {s["key"]: s for s in ALL}
 T = {k: s["total"] for k, s in B.items()}
 f = lambda k, i: B[k]["rows"][i]["act"]
@@ -15,7 +16,7 @@ ALT = {
  "npb": [("1球団の本拠地の試合", 858/12, "試合"), ("1球団の1年の客", T["npb"]/12, "人"), ("1人が1年に見に行く回数", T["npb"]/POP, "回")],
  "biwa": [("国全体の生活用水に直すと", T["biwa"]/T["water"], "年分"), ("国に1年に降る量のうち", T["biwa"]/T["rain"], "")],
  "rain": [("都道府県1つあたり", T["rain"]/47, "億 m³"), ("1人あたり", T["rain"]*1e8/POP, "m³"), ("生活用水に直すと", T["rain"]/T["water"], "年分")],
- "milk": [("小学校1校の1年（小学生だけ）", f("school", 1)*f("milk", 1)*.2/1000, "kL"), ("1人の1年", f("milk", 1)*.2, "L"), ("国民1人あたり", T["milk"]*1000/POP, "L")],
+ "milk": [("小学校1校の1年", 224_818/17_933, "kL"), ("1人の1年", f("milk", 1)*.2, "L"), ("国民1人あたり", T["milk"]*1000/POP, "L")],
  "gs": [("1か所あたりの人口", POP/T["gs"], "人"), ("1か所あたりの乗用車", CAR/T["gs"], "台"), ("道路何 km に1か所か", KM/T["gs"], "km")],
  "coffee": [("1世帯の1年", T["coffee"]*1000/HH, "kg"), ("1人の1年", T["coffee"]*1000/POP, "kg"), ("1人の1日（調査の杯数）", f("coffee", 1), "杯")],
  "dog": [("何人に1頭か", POP/T["dog"], "人"), ("何世帯に1頭か", HH/T["dog"], "世帯"), ("猫も入れた1世帯の頭数", f("petfood", 0)/HH, "頭")],
@@ -23,9 +24,9 @@ ALT = {
  "newyear": [("1人が出す枚数", T["newyear"]/POP, "枚"), ("大人1人が出す枚数", T["newyear"]/f("tobacco", 0), "枚")],
  "parcel": [("1人が1年に受け取る数", T["parcel"]/POP, "個"), ("1日に全国で動く数", T["parcel"]/365, "個"), ("1世帯が1週間に受け取る数", T["parcel"]/HH/52, "個")],
  "power": [("1人の1か月", T["power"]*1e8/POP/12, "kWh"), ("1世帯の1日", T["power"]*1e8/HH/365, "kWh"), ("1世帯がならして使う電力", T["power"]*1e11/HH/8760, "W")],
- "carkm": [("1台の1日", T["carkm"]/CAR/365, "km"), ("1人あたり1日", T["carkm"]/POP/365, "km"), ("1 L で走る距離", T["carkm"]/(CAR*f("gs", 1)), "km")],
+ "carkm": [("1台の1日", T["carkm"]/CAR/365, "km"), ("1人あたり1日", T["carkm"]/POP/365, "km"), ("1 L で走る距離", CARGAS/(CAR*f("gs", 1)), "km")],
  "waste": [("1世帯の1日", T["waste"]*1e6/HH/365, "g"), ("1人の1年", T["waste"]*1000/POP, "kg")],
- "egg": [("1人が1年に食べる数", 338, "個"), ("1世帯の1週間", T["egg"]*1e6/HH/52, "g")],
+ "egg": [("1人が1年に食べる数", f("egg", 1)*365, "個"), ("1世帯の1週間", T["egg"]*1e6/HH/52, "g")],
  "rice": [("1人の1年", T["rice"]*1000/POP, "kg"), ("1世帯の1か月", T["rice"]*1000/HH/12, "kg"), ("1人の1日", T["rice"]*1e6/POP/365, "g")],
  "noodle": [("1人が1年に食べる数", T["noodle"]/POP, "食"), ("1世帯の1か月", T["noodle"]/HH/12, "食")],
  "banana": [("1人の1年", T["banana"]*1000/POP, "kg"), ("1世帯の1週間", T["banana"]*1e6/HH/52, "g")],
@@ -45,14 +46,14 @@ ALT = {
  "disney": [("1人が何年に1度行くか", POP/(f("disney", 0)*365), "年"), ("1日の売上", T["disney"]/365, "円")],
  "air": [("1人が1年に乗る回数", T["air"]/POP, "回"), ("1日に乗る人", T["air"]/365, "人"), ("1便の客", T["air"]/365/f("air", 0), "人")],
  "golf": [("1人が1年に行く回数", T["golf"]/POP, "回"), ("1か所の1年の客", T["golf"]/f("golf", 0), "人")],
- "fuji": [("何人に1人が登るか", POP/T["fuji"], "人"), ("休日1日の客", 4193, "人"), ("平日1日の客", 2257, "人")],
+ "fuji": [("何人に1人が登るか", POP/T["fuji"], "人"), ("休日1日の客", 4193, "人"), ("平日1日の客", 148_186/50, "人")],
  "library": [("1人が1年に借りる冊数", T["library"]/POP, "冊"), ("1館あたりの人口", POP/f("library", 0), "人")],
  "dental": [("1か所あたりの人口", POP/T["dental"], "人"), ("コンビニ1店あたり", T["dental"]/conv, "か所")],
  "bed": [("1床あたりの人口", POP/T["bed"], "人"), ("1日に入院している人", POP*f("bed", 1), "人")],
  "school": [("1校あたりの人口", POP/T["school"], "人"), ("可住地何 km² に1校か", HAB/T["school"], "km²"), ("コンビニは小学校の", conv/T["school"], "倍")],
- "elevator": [("1台あたりの人口", POP/T["elevator"], "人"), ("マンション以外の台数", T["elevator"]*(1-f("elevator", 2)), "台")],
+ "elevator": [("1台あたりの人口", POP/T["elevator"], "人"), ("集合住宅以外の台数", T["elevator"]*(1-f("elevator", 2)), "台")],
  "baseball": [("加盟校の数", f("baseball", 0)*f("baseball", 1), "校"), ("18歳人口3学年分の何%か", T["baseball"]/(3*f("univ", 0)), "")],
- "nursery": [("1学年あたり", T["nursery"]/6, "人"), ("何人に1人が園児か", POP/T["nursery"], "人")],
+ "nursery": [("1学年あたり", T["nursery"]/6, "人"), ("何人に1人か", POP/T["nursery"], "人")],
  "blood": [("1日の献血者", T["blood"]/365, "人"), ("国民1人が1年にする回数", T["blood"]/POP, "回")],
  "fire": [("何人に1件か", POP/T["fire"], "人"), ("1日の件数", T["fire"]/365, "件"), ("救急は火事の", T["ambulance"]/T["fire"], "倍")],
  "pole": [("1人あたり", T["pole"]/POP, "本"), ("可住地1 km² あたり", T["pole"]/HAB, "本"), ("道路何 m に1本か", KM*1000/T["pole"], "m")],
